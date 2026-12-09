@@ -120,7 +120,71 @@ def plot_k1(rows, out_png="k1_grafikas.png"):
     plt.savefig(out_png, dpi=150)
     print(f"Grafikas išsaugotas: {out_png}")
 
+#--------------------------------------------------------------------------------
+def U_su2(theta, phi, psi):
+    c = np.cos(theta / 2)
+    s = np.sin(theta / 2)
+    return np.array([[np.exp(1j * phi) * c, np.exp(1j * psi) * s],
+                     [-np.exp(-1j * psi) * s, np.exp(-1j * phi) * c]])
+
+def best_deviation(gamma, Q, player, params_list):
+    best_u = -1.0
+    best_params = None
+    for (th, ph, ps) in params_list:
+        U_try = U_su2(th, ph, ps)
+        if player == "A":
+            u = payoffs(gamma, U_try, Q)[0]     # A nukrypsta, B lieka prie Q
+        else:
+            u = payoffs(gamma, Q, U_try)[1]     # B nukrypsta, A lieka prie Q
+        if u > best_u:
+            best_u = u
+            best_params = (th, ph, ps)
+    return best_params, best_u
+
+def run_k2(n=21, out_txt="k2_rezultatai.txt"):
+    gamma = np.pi / 2
+    Q = U(0, np.pi / 2)                     # Q = diag(i, -i)
+    u_Q = payoffs(gamma, Q, Q)
+
+    thetas = np.linspace(0, np.pi, n)
+    phis_restricted = np.linspace(0, np.pi / 2, n)
+    phis_full = np.linspace(0, 2 * np.pi, n)
+    psis_full = np.linspace(0, 2 * np.pi, n)
+
+
+    restricted = [(t, p, 0.0) for t in thetas for p in phis_restricted]
+
+    full = [(t, p, s) for t in thetas for p in phis_full for s in psis_full]
+
+    lines = []
+    lines.append(f"K2:")
+    lines.append(f"Profilis (Q, Q), Q = diag(i, -i), gamma = pi/2")
+    lines.append(f"Paieškos tinklelis: {n} reikšmių kiekvienam kampui")
+    lines.append("")
+    lines.append(f"Laimėjimai (Q, Q): uA = {u_Q[0]:.3f}, uB = {u_Q[1]:.3f}")
+    lines.append("")
+
+    for name, params_list in (("Apribota aibė", restricted), ("Visa SU(2)", full)):
+        lines.append(f"--- {name} ---")
+        for k, player in enumerate(("A", "B")):
+            params, u_best = best_deviation(gamma, Q, player, params_list)
+            gain = u_best - u_Q[k]
+            lines.append(f"Žaidėjas {player}: geriausias nukrypimas θ={params[0]:.3f} "
+                         f"φ={params[1]:.3f} ψ={params[2]:.3f} | "
+                         f"laimėjimas {u_best:.3f} | nauda {gain:.3f}")
+            if gain > 1e-9:
+                lines.append(f"    Operatorius:\n{np.round(U_su2(*params), 3)}")
+                lines.append("")
+        lines.append("")
+
+    text = "\n".join(lines)
+    with open(out_txt, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+    print(f"Rezultatai išsaugoti: {out_txt}")
+
+
 
 if __name__ == "__main__":
     rez = run_k1(n_gamma=21, n_grid=11)
     plot_k1(rez)
+    run_k2(n=21)
