@@ -1,0 +1,22 @@
+K2:
+Profilis (Q, Q), Q = diag(i, -i), gamma = pi/2
+Paieškos tinklelis: 21 reikšmių kiekvienam kampui
+
+Laimėjimai (Q, Q): uA = 3.000, uB = 3.000
+
+--- Apribota aibė ---
+Žaidėjas A: geriausias nukrypimas θ=0.000 φ=1.571 ψ=0.000 | laimėjimas 3.000 | nauda 0.000
+Žaidėjas B: geriausias nukrypimas θ=0.000 φ=1.571 ψ=0.000 | laimėjimas 3.000 | nauda 0.000
+
+--- Visa SU(2) ---
+Žaidėjas A: geriausias nukrypimas θ=3.142 φ=0.000 ψ=1.571 | laimėjimas 5.000 | nauda 2.000
+    Operatorius:
+[[ 0.+0.j  0.+1.j]
+ [-0.+1.j  0.+0.j]]
+
+Žaidėjas B: geriausias nukrypimas θ=3.142 φ=0.000 ψ=1.571 | laimėjimas 5.000 | nauda 2.000
+    Operatorius:
+[[ 0.+0.j  0.+1.j]
+ [-0.+1.j  0.+0.j]]
+
+
